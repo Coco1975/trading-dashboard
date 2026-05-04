@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#03060d"/>
+<title>Trading HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:    #03060d;
+  --s1:    #070d18;
+  --s2:    #0c1525;
+  --s3:    #111e32;
+  --s4:    #172540;
+  --b1:    rgba(255,255,255,0.04);
+  --b2:    rgba(255,255,255,0.08);
+  --b3:    rgba(255,255,255,0.14);
+  --text:  #c8d8f0;
+  --dim:   #4a6080;
+  --muted: #283848;
+  --green: #00f0a0;
+  --gd:    rgba(0,240,160,0.08);
+  --gd2:   rgba(0,240,160,0.15);
+  --red:   #f03060;
+  --rd:    rgba(240,48,96,0.08);
+  --rd2:   rgba(240,48,96,0.15);
+  --amber: #f0a820;
+  --ad:    rgba(240,168,32,0.08);
+  --blue:  #2090f0;
+  --bd:    rgba(32,144,240,0.08);
+  --teal:  #00d8f0;
+  --td:    rgba(0,216,240,0.08);
+  --gold:  #d4a840;
+  --font:  'Chakra Petch', monospace;
+  --head:  'Rajdhani', sans-serif;
+  --r:     8px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;background:var(--bg);}
+body{
+  min-height:100%;background:var(--bg);color:var(--text);
+  font-family:var(--font);font-size:13px;
+  padding-bottom:calc(70px + var(--safe-bottom));
+  overflow-x:hidden;
+}
+
+/* ── HEADER ── */
+.hdr{
+  position:sticky;top:0;z-index:100;
+  background:rgba(3,6,13,0.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--b2);
+  padding:12px 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.hdr-left{display:flex;flex-direction:column;gap:1px;}
+.brand{font-family:var(--head);font-size:22px;font-weight:700;letter-spacing:2px;
+  color:var(--teal);line-height:1;}
+.brand-sub{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.clock{font-size:11px;color:var(--text);letter-spacing:0.5px;}
+.market-status{font-size:9px;padding:2px 7px;border-radius:3px;border:1px solid;letter-spacing:1px;font-weight:600;}
+.ms-open{color:var(--green);border-color:rgba(0,240,160,0.35);background:var(--gd);}
+.ms-closed{color:var(--red);border-color:rgba(240,48,96,0.3);background:var(--rd);}
+.ms-partial{color:var(--amber);border-color:rgba(240,168,32,0.3);background:var(--ad);}
+
+/* ── PORTFOLIO STRIP ── */
+.portfolio{
+  margin:12px 12px 0;
+  background:linear-gradient(135deg,var(--s2),var(--s3));
+  border:1px solid var(--b2);border-radius:var(--r);
+  padding:14px 16px;
+  position:relative;overflow:hidden;
+}
+.portfolio::before{
+  content:"";position:absolute;top:-30px;right:-30px;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,216,240,0.08),transparent);
+}
+.port-label{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.port-pnl{font-family:var(--head);font-size:36px;font-weight:700;line-height:1;margin-bottom:4px;}
+.port-pnl.pos{color:var(--green);}
+.port-pnl.neg{color:var(--red);}
+.port-pnl.zero{color:var(--dim);}
+.port-meta{display:flex;gap:16px;font-size:10px;color:var(--dim);}
+.port-meta span{display:flex;flex-direction:column;gap:1px;}
+.port-meta b{color:var(--text);font-size:12px;}
+
+/* ── SECTION ── */
+.section{margin:12px 12px 0;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.sec-title{font-family:var(--head);font-size:13px;font-weight:700;letter-spacing:1.5px;
+  color:var(--dim);text-transform:uppercase;}
+.sec-badge{font-size:9px;padding:2px 7px;border-radius:3px;background:var(--b1);
+  color:var(--dim);border:1px solid var(--b2);}
+.sec-action{font-size:10px;color:var(--teal);cursor:pointer;}
+
+/* ── BOT CARDS ── */
+.bot-card{
+  background:var(--s2);border:1px solid var(--b2);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:8px;
+  transition:border-color .2s;
+  cursor:pointer;
+}
+.bot-card:active{background:var(--s3);}
+.bot-card.live-card{border-color:rgba(0,240,160,0.2);}
+.bot-card.paper-card{border-color:rgba(240,168,32,0.15);}
+.bot-card.warn-card{border-color:rgba(240,48,96,0.2);}
+.bc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.bc-name{font-family:var(--head);font-size:16px;font-weight:700;color:var(--text);}
+.bc-mode{font-size:8px;font-weight:700;padding:2px 6px;border-radius:3px;letter-spacing:1px;}
+.bm-live{background:var(--gd);color:var(--green);border:1px solid rgba(0,240,160,0.3);}
+.bm-paper{background:var(--ad);color:var(--amber);border:1px solid rgba(240,168,32,0.3);}
+.bc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.bs-item{display:flex;flex-direction:column;gap:2px;}
+.bs-val{font-size:14px;font-weight:700;line-height:1;}
+.bs-lbl{font-size:8px;color:var(--dim);text-transform:uppercase;letter-spacing:0.5px;}
+.bc-bar{height:2px;background:var(--b2);border-radius:1px;overflow:hidden;margin-top:8px;}
+.bc-bar-fill{height:100%;border-radius:1px;transition:width .5s;}
+.bc-assets{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.asset-chip{font-size:9px;padding:2px 6px;border-radius:3px;border:1px solid var(--b2);
+  color:var(--dim);background:var(--b1);}
+.asset-chip.has-pos{color:var(--teal);border-color:rgba(0,216,240,0.3);background:var(--td);}
+.asset-chip.buy-sig{color:var(--green);border-color:rgba(0,240,160,0.3);background:var(--gd);}
+.asset-chip.sell-sig{color:var(--red);border-color:rgba(240,48,96,0.3);background:var(--rd);}
+
+/* ── OPEN POSITIONS ── */
+.pos-card{
+  background:var(--s2);border:1px solid rgba(0,216,240,0.2);
+  border-radius:var(--r);padding:12px 14px;margin-bottom:8px;
+}
+.pc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.pc-asset{font-family:var(--head);font-size:18px;font-weight:700;color:var(--teal);}
+.pc-side{font-size:8px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:1px;}
+.ps-buy{background:var(--gd);color:var(--green);border:1px solid rgba(0,240,160,0.3);}
+.ps-sell{background:var(--rd);color:var(--red);border:1px solid rgba(240,48,96,0.3);}
+.pc-pnl{font-family:var(--head);font-size:24px;font-weight:700;margin-bottom:6px;}
+.pc-pnl.pos{color:var(--green);}
+.pc-pnl.neg{color:var(--red);}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.pc-item label{display:block;font-size:8px;color:var(--dim);text-transform:uppercase;margin-bottom:2px;}
+.pc-item .pv{font-size:11px;font-weight:600;}
+.pc-bot{font-size:9px;color:var(--dim);margin-top:6px;}
+
+/* ── SIGNAL ALERTS ── */
+.signal-card{
+  background:var(--s2);border-radius:var(--r);padding:11px 13px;margin-bottom:6px;
+  border-left:3px solid;
+}
+.sig-buy-card{border-color:var(--green);background:linear-gradient(90deg,var(--gd),var(--s2));}
+.sig-sell-card{border-color:var(--red);background:linear-gradient(90deg,var(--rd),var(--s2));}
+.sig-early-card{border-color:var(--teal);background:linear-gradient(90deg,var(--td),var(--s2));}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.sc-asset{font-family:var(--head);font-size:15px;font-weight:700;}
+.sc-type{font-size:8px;font-weight:700;padding:2px 6px;border-radius:3px;letter-spacing:1px;}
+.st-buy{background:var(--gd);color:var(--green);}
+.st-sell{background:var(--rd);color:var(--red);}
+.st-early{background:var(--td);color:var(--teal);}
+.sc-detail{font-size:10px;color:var(--dim);}
+.sc-time{font-size:9px;color:var(--muted);margin-top:3px;}
+
+/* ── SENTIMENT ROW ── */
+.sent-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.sent-card{
+  background:var(--s2);border:1px solid var(--b2);border-radius:var(--r);
+  padding:10px 12px;
+}
+.sent-card.bull{border-color:rgba(0,240,160,0.2);}
+.sent-card.bear{border-color:rgba(240,48,96,0.15);}
+.sent-name{font-size:10px;color:var(--dim);margin-bottom:4px;display:flex;align-items:center;gap:5px;}
+.sent-verdict{font-family:var(--head);font-size:14px;font-weight:700;}
+.sv-bull{color:var(--green);}
+.sv-bear{color:var(--red);}
+.sv-neut{color:var(--dim);}
+.sent-conf{font-size:9px;color:var(--muted);margin-top:2px;}
+.combined-signal{
+  background:var(--s2);border:1px solid var(--b2);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cs-label{font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;}
+.cs-value{font-family:var(--head);font-size:20px;font-weight:700;}
+.csv-on{color:var(--green);}
+.csv-off{color:var(--red);}
+.csv-mixed{color:var(--amber);}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(3,6,13,0.97);backdrop-filter:blur(20px);
+  border-top:1px solid var(--b2);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding-bottom:var(--safe-bottom);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:10px 4px;cursor:pointer;transition:all .15s;
+  font-size:8px;color:var(--dim);letter-spacing:0.5px;text-transform:uppercase;
+}
+.nav-item.active{color:var(--teal);}
+.nav-item:active{background:var(--b1);}
+.nav-icon{font-size:20px;line-height:1;}
+
+/* ── TAB PAGES ── */
+.page{display:none;padding-bottom:12px;}
+.page.active{display:block;}
+
+/* ── CONNECTIVITY ── */
+.conn-banner{
+  margin:12px 12px 0;padding:10px 14px;border-radius:var(--r);
+  display:flex;align-items:center;gap:10px;font-size:11px;
+}
+.cb-ok{background:var(--gd);border:1px solid rgba(0,240,160,0.25);color:var(--green);}
+.cb-warn{background:var(--ad);border:1px solid rgba(240,168,32,0.25);color:var(--amber);}
+.cb-err{background:var(--rd);border:1px solid rgba(240,48,96,0.25);color:var(--red);}
+.conn-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cd-ok{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;}
+.cd-warn{background:var(--amber);}
+.cd-err{background:var(--red);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── REFRESH BTN ── */
+.refresh-btn{
+  margin:12px 12px 0;width:calc(100% - 24px);
+  padding:13px;border:1px solid var(--b2);border-radius:var(--r);
+  background:var(--s2);color:var(--teal);font-family:var(--font);
+  font-size:12px;font-weight:600;letter-spacing:1px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+}
+.refresh-btn:active{background:var(--s3);}
+.refresh-btn.spinning .rb-icon{animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rb-icon{font-size:16px;display:inline-block;}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:30px 20px;color:var(--muted);}
+.empty-icon{font-size:36px;opacity:0.3;margin-bottom:8px;}
+.empty-text{font-size:12px;}
+
+/* ── SETTINGS PAGE ── */
+.settings-group{margin:12px 12px 0;}
+.sg-title{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--b2);}
+.setting-row{
+  background:var(--s2);border:1px solid var(--b2);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:6px;
+}
+.sr-label{font-size:10px;color:var(--dim);margin-bottom:4px;}
+.sr-input{
+  width:100%;background:var(--bg);border:1px solid var(--b2);border-radius:5px;
+  padding:8px 10px;color:var(--text);font-family:var(--font);font-size:12px;
+  outline:none;
+}
+.sr-input:focus{border-color:var(--teal);}
+.sr-note{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.4;}
+.save-btn{
+  width:100%;padding:14px;background:var(--green);border:none;border-radius:var(--r);
+  color:#000;font-family:var(--font);font-size:13px;font-weight:700;
+  letter-spacing:1px;cursor:pointer;margin-top:4px;
+}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--b1);margin:12px 0;}
+.tag{font-size:8px;padding:1px 5px;border-radius:2px;background:var(--b1);
+  color:var(--muted);border:1px solid var(--b2);vertical-align:middle;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="brand">TRADING HQ</div>
+    <div class="brand-sub">Live Dashboard</div>
+  </div>
+  <div class="hdr-right">
+    <div class="clock" id="clockEl">--:--:--</div>
+    <div class="market-status ms-closed" id="mktStatus">CHECKING...</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: OVERVIEW -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page active" id="page-overview">
+
+  <!-- Connectivity banner -->
+  <div class="conn-banner cb-ok" id="connBanner">
+    <div class="conn-dot cd-ok" id="connDot"></div>
+    <span id="connText">All systems connected</span>
+  </div>
+
+  <!-- Portfolio P&L -->
+  <div class="portfolio">
+    <div class="port-label">Total Portfolio P&L (all bots)</div>
+    <div class="port-pnl zero" id="totalPnl">£0.00</div>
+    <div class="port-meta">
+      <span><b id="totalWins">0</b>Wins</span>
+      <span><b id="totalLosses">0</b>Losses</span>
+      <span><b id="totalWR">--%</b>Win Rate</span>
+      <span><b id="totalTrades">0</b>Trades</span>
+      <span><b id="openPositions">0</b>Open</span>
+    </div>
+  </div>
+
+  <!-- Open Positions -->
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">Open Positions</span>
+      <span class="sec-badge" id="posCount">0 open</span>
+    </div>
+    <div id="posContainer">
+      <div class="empty">
+        <div class="empty-icon">◈</div>
+        <div class="empty-text">No open positions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Signals -->
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">Recent Signals</span>
+      <span class="sec-badge" id="sigCount">0 today</span>
+    </div>
+    <div id="sigContainer">
+      <div class="empty">
+        <div class="empty-icon">📡</div>
+        <div class="empty-text">No signals yet today</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market Sentiment -->
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">Market Sentinel</span>
+      <span class="sec-action" onclick="openSentinel()">Open ↗</span>
+    </div>
+    <div class="combined-signal">
+      <div>
+        <div class="cs-label">Combined Signal</div>
+        <div class="cs-value csv-mixed" id="combinedSignal">NO DATA</div>
+      </div>
+      <div style="font-size:9px;color:var(--dim);text-align:right">
+        Last scan<br><span id="sentinelTime" style="color:var(--text)">--:--</span>
+      </div>
+    </div>
+    <div class="sent-grid" id="sentimentGrid">
+      <div class="sent-card"><div class="sent-name">⏳ Awaiting scan...</div></div>
+      <div class="sent-card"><div class="sent-name">⏳ Awaiting scan...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: BOTS -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-bots">
+
+  <button class="refresh-btn" id="refreshBtn" onclick="refreshAll()">
+    <span class="rb-icon">↺</span> Refresh All Bots
+  </button>
+
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">Active Bots</span>
+      <span class="sec-badge" id="botCount">0 bots</span>
+    </div>
+    <div id="botContainer">
+      <div class="empty">
+        <div class="empty-icon">🤖</div>
+        <div class="empty-text">Configure bot URLs in Settings</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: ALERTS -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-alerts">
+
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">Alert Log</span>
+      <span class="sec-action" onclick="clearAlerts()">Clear</span>
+    </div>
+    <div id="alertContainer">
+      <div class="empty">
+        <div class="empty-icon">🔔</div>
+        <div class="empty-text">No alerts yet<br><span style="font-size:10px">Alerts appear here when signals fire or connection drops</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: MARKETS -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-markets">
+
+  <div class="section">
+    <div class="sec-hdr">
+      <span class="sec-title">Market Hours</span>
+    </div>
+
+    <div id="marketHoursGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-hdr"><span class="sec-title">Quick Links</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div class="bot-card" onclick="openSentinel()">
+        <div class="bc-top">
+          <div class="bc-name">📡 Market Sentinel</div>
+          <span style="color:var(--teal);font-size:12px">↗</span>
+        </div>
+        <div style="font-size:10px;color:var(--dim)">AI news sentiment — commodities, forex, stocks</div>
+      </div>
+      <div class="bot-card" onclick="openKraken()">
+        <div class="bc-top">
+          <div class="bc-name">🔷 Kraken</div>
+          <span style="color:var(--teal);font-size:12px">↗</span>
+        </div>
+        <div style="font-size:10px;color:var(--dim)">Crypto exchange — live positions and orders</div>
+      </div>
+      <div class="bot-card" onclick="openEtoro()">
+        <div class="bc-top">
+          <div class="bc-name">📈 eToro</div>
+          <span style="color:var(--teal);font-size:12px">↗</span>
+        </div>
+        <div style="font-size:10px;color:var(--dim)">Stocks and forex — live portfolio</div>
+      </div>
+      <div class="bot-card" onclick="openScanner()">
+        <div class="bc-top">
+          <div class="bc-name">🔍 Crypto Scanner</div>
+          <span style="color:var(--teal);font-size:12px">↗</span>
+        </div>
+        <div style="font-size:10px;color:var(--dim)">661 Kraken pairs — early buy signals</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: SETTINGS -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-settings">
+
+  <div class="settings-group">
+    <div class="sg-title">GitHub Pages URLs</div>
+    <div class="setting-row">
+      <div class="sr-label">Market Sentinel URL</div>
+      <input class="sr-input" type="url" id="cfg-sentinel" placeholder="https://coco1975.github.io/Market-Sentinel/market-sentinel.html"/>
+      <div class="sr-note">Used to fetch latest sentiment data</div>
+    </div>
+    <div class="setting-row">
+      <div class="sr-label">Crypto Scanner URL</div>
+      <input class="sr-input" type="url" id="cfg-scanner" placeholder="https://coco1975.github.io/crypto-scanner.html"/>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="sg-title">Bot Status Sharing</div>
+    <div class="setting-row">
+      <div class="sr-label">Firebase Project URL (optional)</div>
+      <input class="sr-input" type="url" id="cfg-firebase" placeholder="https://your-project.firebaseio.com"/>
+      <div class="sr-note">For real-time bot state sync across devices. Leave blank to use manual refresh.</div>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="sg-title">Notifications</div>
+    <div class="setting-row">
+      <div class="sr-label">Push notifications</div>
+      <button onclick="requestNotifications()" style="width:100%;padding:10px;background:var(--s3);
+        border:1px solid var(--b2);border-radius:5px;color:var(--teal);font-family:var(--font);
+        font-size:11px;cursor:pointer;">Enable Push Notifications</button>
+      <div class="sr-note" id="notifStatus">Alerts you when signals fire or connection drops</div>
+    </div>
+    <div class="setting-row">
+      <div class="sr-label">Connectivity check interval</div>
+      <select class="sr-input" id="cfg-pingInterval">
+        <option value="60">Every 1 minute</option>
+        <option value="300" selected>Every 5 minutes</option>
+        <option value="600">Every 10 minutes</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="sg-title">Manual Bot Status</div>
+    <div class="setting-row">
+      <div class="sr-label">Paste bot state JSON (from Export)</div>
+      <textarea class="sr-input" id="cfg-manualState" rows="4"
+        placeholder='{"stocks":{"wins":17,"losses":10,"pnl":109.39}}'
+        style="height:80px;resize:none;font-size:10px;"></textarea>
+      <div class="sr-note">Copy state from each bot's Export CSV and paste here to update dashboard</div>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="nav-item active" id="nav-overview" onclick="switchPage('overview')">
+    <div class="nav-icon">◈</div>Overview
+  </div>
+  <div class="nav-item" id="nav-bots" onclick="switchPage('bots')">
+    <div class="nav-icon">🤖</div>Bots
+  </div>
+  <div class="nav-item" id="nav-alerts" onclick="switchPage('alerts')">
+    <div class="nav-icon">🔔</div>Alerts
+  </div>
+  <div class="nav-item" id="nav-markets" onclick="switchPage('markets')">
+    <div class="nav-icon">🌍</div>Markets
+  </div>
+  <div class="nav-item" id="nav-settings" onclick="switchPage('settings')">
+    <div class="nav-icon">⚙️</div>Settings
+  </div>
+</nav>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  TRADING HQ — Mobile Dashboard v1.0
+//  Shows status of all bots, positions, signals and market sentiment
+//  Works standalone or synced via Firebase for real-time updates
+// ═══════════════════════════════════════════════════════════════
+
+// ── Bot definitions ──────────────────────────────────────────
+const BOTS = [
+  { id:'stocks',   name:'RSI Stocks Bot',     mode:'live',  assets:['NVDA','AAPL','AMZN','PLTR','SNAP','BABA','ARM','MSFT','GOOGL','META','AMD'], icon:'📈' },
+  { id:'forex',    name:'RSI Universal Bot',  mode:'paper', assets:['EUR/USD','GBP/USD','USD/JPY','EUR/GBP','AUD/USD','USD/CAD','NZD/USD','HSBC','Shell','AZN','BP','Lloyds'], icon:'💱' },
+  { id:'rsi4h',    name:'RSI 4H Bot',         mode:'paper', assets:['BTC','ETH','XRP'], icon:'₿' },
+  { id:'momentum', name:'BTC Momentum',       mode:'paper', assets:['BTC/GBP'], icon:'🚀' },
+  { id:'flash',    name:'Flash Crash Hunter', mode:'paper', assets:['All Kraken pairs'], icon:'⚡' },
+  { id:'limits',   name:'Limit Order Manager',mode:'live',  assets:['ANLOG','BKS','VULT','ORCA','CTSI','SAROS'], icon:'📋' },
+];
+
+// ── State ─────────────────────────────────────────────────────
+let botState = {};
+let signals  = [];
+let alerts   = [];
+let sentimentState = {};
+let connOk   = true;
+let pingTimer = null;
+let notifGranted = false;
+
+// Load saved state
+BOTS.forEach(b => {
+  botState[b.id] = {
+    wins:0, losses:0, pnl:0, trades:0, scans:0,
+    positions:[], lastScan:'Never', running:false
+  };
+});
+
+// ── Navigation ────────────────────────────────────────────────
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+}
+
+// ── Clock ─────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockEl').textContent =
+    now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  updateMarketStatus();
+  updateMarketHours();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Market hours ──────────────────────────────────────────────
+function getUKOffset() {
+  const now=new Date(), y=now.getUTCFullYear();
+  const bstStart=new Date(Date.UTC(y,2,31)); bstStart.setUTCDate(31-bstStart.getUTCDay());
+  const bstEnd=new Date(Date.UTC(y,9,31));   bstEnd.setUTCDate(31-bstEnd.getUTCDay());
+  return now>=bstStart && now<bstEnd ? 1 : 0;
+}
+
+const SESSIONS = [
+  { name:'Forex',    icon:'💱', check:()=>{ const d=new Date().getUTCDay(),h=new Date().getUTCHours()+new Date().getUTCMinutes()/60; return !(d===6||(d===0&&h<22)||(d===5&&h>=22)); }, hours:'Mon-Fri 24hrs (exc. wkd)' },
+  { name:'FTSE 100', icon:'🇬🇧', check:()=>{ const d=new Date().getUTCDay(); if(!d||d===6)return false; const uk=new Date().getUTCHours()+getUKOffset()+new Date().getUTCMinutes()/60; return uk>=8&&uk<16.5; }, hours:'Mon-Fri 08:00-16:30 UK' },
+  { name:'NYSE',     icon:'🇺🇸', check:()=>{ const d=new Date().getUTCDay(); if(!d||d===6)return false; const h=new Date().getUTCHours()+new Date().getUTCMinutes()/60; return h>=13.5&&h<20.5; }, hours:'Mon-Fri 14:30-21:00 UK' },
+  { name:'Crypto',   icon:'₿',  check:()=>true, hours:'24/7 always open' },
+];
+
+function updateMarketStatus() {
+  const open = SESSIONS.filter(s=>s.check());
+  const el = document.getElementById('mktStatus');
+  if (open.length===0) { el.className='market-status ms-closed'; el.textContent='MARKETS CLOSED'; }
+  else if (open.length>=3) { el.className='market-status ms-open'; el.textContent=open.map(s=>s.name).join(' · ')+' OPEN'; }
+  else { el.className='market-status ms-partial'; el.textContent=open.map(s=>s.name).join(' + ')+' OPEN'; }
+}
+
+function updateMarketHours() {
+  const grid = document.getElementById('marketHoursGrid');
+  if (!grid) return;
+  grid.innerHTML = SESSIONS.map(s => {
+    const open = s.check();
+    const col = open ? 'var(--green)' : 'var(--red)';
+    const bg  = open ? 'rgba(0,240,160,0.05)' : 'rgba(240,48,96,0.05)';
+    const border = open ? 'rgba(0,240,160,0.2)' : 'rgba(240,48,96,0.1)';
+    return `<div style="background:${bg};border:1px solid ${border};border-radius:8px;
+      padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:20px">${s.icon}</span>
+        <div>
+          <div style="font-family:var(--head);font-size:16px;font-weight:700;color:var(--text)">${s.name}</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:1px">${s.hours}</div>
+        </div>
+      </div>
+      <div style="font-family:var(--head);font-size:14px;font-weight:700;color:${col}">${open?'OPEN':'CLOSED'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Connectivity check ────────────────────────────────────────
+async function checkConnectivity() {
+  try {
+    const r = await fetch('https://api.kraken.com/0/public/Time', {signal:AbortSignal.timeout(5000)});
+    if (r.ok) {
+      setConnStatus(true, 'All systems connected');
+    } else {
+      setConnStatus(false, 'API response error — check connection');
+    }
+  } catch(e) {
+    setConnStatus(false, 'Connection lost — check internet');
+    addAlert('⚠ Connection lost', 'Internet connectivity issue detected. Check your connection.', 'warn');
+  }
+}
+
+function setConnStatus(ok, msg) {
+  connOk = ok;
+  const banner = document.getElementById('connBanner');
+  const dot    = document.getElementById('connDot');
+  const text   = document.getElementById('connText');
+  banner.className = 'conn-banner ' + (ok ? 'cb-ok' : 'cb-err');
+  dot.className    = 'conn-dot ' + (ok ? 'cd-ok' : 'cd-err');
+  text.textContent = msg;
+}
+
+function startPingTimer() {
+  if (pingTimer) clearInterval(pingTimer);
+  const interval = parseInt(document.getElementById('cfg-pingInterval')?.value||300) * 1000;
+  checkConnectivity();
+  pingTimer = setInterval(checkConnectivity, interval);
+}
+startPingTimer();
+
+// ── Render bots ───────────────────────────────────────────────
+function renderBots() {
+  const container = document.getElementById('botContainer');
+  document.getElementById('botCount').textContent = BOTS.length + ' bots';
+
+  container.innerHTML = BOTS.map(bot => {
+    const s = botState[bot.id];
+    const total = s.wins + s.losses;
+    const wr    = total ? Math.round(s.wins/total*100) : 0;
+    const pnl   = s.pnl;
+    const pnlCol = pnl>0?'var(--green)':pnl<0?'var(--red)':'var(--dim)';
+    const pnlStr = (pnl>=0?'+':'')+'£'+Math.abs(pnl).toFixed(2);
+    const modeClass = bot.mode==='live' ? 'bm-live' : 'bm-paper';
+    const cardClass = bot.mode==='live' ? 'live-card' : 'paper-card';
+    const barW = total ? Math.min(wr,100) : 0;
+    const barCol = wr>=60?'var(--green)':wr>=45?'var(--amber)':'var(--red)';
+    const posCount = s.positions?.length || 0;
+
+    return `<div class="bot-card ${cardClass}">
+      <div class="bc-top">
+        <div class="bc-name">${bot.icon} ${bot.name}</div>
+        <span class="bc-mode ${modeClass}">${bot.mode.toUpperCase()}</span>
+      </div>
+      <div class="bc-stats">
+        <div class="bs-item"><div class="bs-val" style="color:${pnlCol}">${pnlStr}</div><div class="bs-lbl">P&L</div></div>
+        <div class="bs-item"><div class="bs-val" style="color:var(--amber)">${total?wr+'%':'--'}</div><div class="bs-lbl">Win Rate</div></div>
+        <div class="bs-item"><div class="bs-val" style="color:var(--teal)">${total}</div><div class="bs-lbl">Trades</div></div>
+        <div class="bs-item"><div class="bs-val" style="color:${posCount?'var(--green)':'var(--dim)'}">${posCount}</div><div class="bs-lbl">Open</div></div>
+      </div>
+      <div class="bc-bar"><div class="bc-bar-fill" style="width:${barW}%;background:${barCol}"></div></div>
+      <div class="bc-assets">
+        ${bot.assets.slice(0,8).map(a=>`<span class="asset-chip">${a}</span>`).join('')}
+        ${bot.assets.length>8?`<span class="asset-chip">+${bot.assets.length-8} more</span>`:''}
+      </div>
+      <div style="font-size:9px;color:var(--muted);margin-top:8px">Last scan: ${s.lastScan}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Render overview ───────────────────────────────────────────
+function renderOverview() {
+  // Portfolio totals
+  let totalWins=0,totalLosses=0,totalPnl=0,totalOpen=0;
+  Object.values(botState).forEach(s=>{
+    totalWins+=s.wins; totalLosses+=s.losses;
+    totalPnl+=s.pnl; totalOpen+=(s.positions?.length||0);
+  });
+  const totalTrades=totalWins+totalLosses;
+  const totalWR=totalTrades?Math.round(totalWins/totalTrades*100):0;
+
+  const pnlEl = document.getElementById('totalPnl');
+  pnlEl.textContent=(totalPnl>=0?'+':'')+'£'+Math.abs(totalPnl).toFixed(2);
+  pnlEl.className='port-pnl '+(totalPnl>0?'pos':totalPnl<0?'neg':'zero');
+  document.getElementById('totalWins').textContent=totalWins;
+  document.getElementById('totalLosses').textContent=totalLosses;
+  document.getElementById('totalWR').textContent=totalTrades?totalWR+'%':'--%';
+  document.getElementById('totalTrades').textContent=totalTrades;
+  document.getElementById('openPositions').textContent=totalOpen;
+
+  // Open positions
+  const allPositions=[];
+  BOTS.forEach(bot=>{
+    (botState[bot.id].positions||[]).forEach(p=>{
+      allPositions.push({...p, botName:bot.name});
+    });
+  });
+  document.getElementById('posCount').textContent=allPositions.length+' open';
+  const posEl=document.getElementById('posContainer');
+  if(!allPositions.length){
+    posEl.innerHTML='<div class="empty"><div class="empty-icon">◈</div><div class="empty-text">No open positions</div></div>';
+  } else {
+    posEl.innerHTML=allPositions.map(p=>{
+      const pnlPct=p.pnlPct||0;
+      const col=pnlPct>=0?'var(--green)':'var(--red)';
+      return `<div class="pos-card">
+        <div class="pc-head">
+          <div class="pc-asset">${p.asset||p.sym||'--'}</div>
+          <span class="pc-side ${p.side==='buy'?'ps-buy':'ps-sell'}">${(p.side||'BUY').toUpperCase()}</span>
+        </div>
+        <div class="pc-pnl ${pnlPct>=0?'pos':'neg'}">${pnlPct>=0?'+':''}${pnlPct.toFixed(2)}%</div>
+        <div class="pc-grid">
+          <div class="pc-item"><label>Entry</label><div class="pv">${p.entry?.toFixed?.(4)||'--'}</div></div>
+          <div class="pc-item"><label>Current</label><div class="pv">${p.current?.toFixed?.(4)||'--'}</div></div>
+          <div class="pc-item"><label>Size</label><div class="pv">£${p.size||'--'}</div></div>
+        </div>
+        <div class="pc-bot">📍 ${p.botName}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Signals
+  document.getElementById('sigCount').textContent=signals.length+' today';
+  const sigEl=document.getElementById('sigContainer');
+  if(!signals.length){
+    sigEl.innerHTML='<div class="empty"><div class="empty-icon">📡</div><div class="empty-text">No signals yet today</div></div>';
+  } else {
+    sigEl.innerHTML=signals.slice(0,8).map(s=>{
+      const cardCls=s.type==='EARLY BUY'?'sig-early-card':s.type==='BUY'?'sig-buy-card':'sig-sell-card';
+      const typeCls=s.type==='EARLY BUY'?'st-early':s.type==='BUY'?'st-buy':'st-sell';
+      return `<div class="signal-card ${cardCls}">
+        <div class="sc-top">
+          <div class="sc-asset">${s.asset}</div>
+          <span class="sc-type ${typeCls}">${s.type}</span>
+        </div>
+        <div class="sc-detail">RSI ${s.rsi||'--'} · ${s.bot}</div>
+        <div class="sc-time">${s.time}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ── Render sentiment ──────────────────────────────────────────
+function renderSentiment() {
+  const markets = Object.entries(sentimentState);
+  if (!markets.length) return;
+
+  const bulls = markets.filter(([,d])=>d.verdict==='BULLISH').length;
+  const bears = markets.filter(([,d])=>d.verdict==='BEARISH').length;
+  const csEl  = document.getElementById('combinedSignal');
+  if (bulls>bears*1.5) { csEl.textContent='RISK ON'; csEl.className='cs-value csv-on'; }
+  else if (bears>bulls*1.5) { csEl.textContent='RISK OFF'; csEl.className='cs-value csv-off'; }
+  else { csEl.textContent='MIXED'; csEl.className='cs-value csv-mixed'; }
+
+  const grid = document.getElementById('sentimentGrid');
+  grid.innerHTML = markets.slice(0,8).map(([id,d])=>{
+    const cls = d.verdict==='BULLISH'?'bull':d.verdict==='BEARISH'?'bear':'';
+    const vcls = d.verdict==='BULLISH'?'sv-bull':d.verdict==='BEARISH'?'sv-bear':'sv-neut';
+    const icons = {'oil':'🛢','gold':'🥇','natgas':'🔥','wheat':'🌾','coffee':'☕','copper':'🔶','silver':'⬜','eurusd':'💶','gbpusd':'💷'};
+    return `<div class="sent-card ${cls}">
+      <div class="sent-name">${icons[id]||'📊'} ${d.name||id}</div>
+      <div class="sent-verdict ${vcls}">${d.verdict||'--'}</div>
+      <div class="sent-conf">${d.confidence||0}% confidence</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Alerts ────────────────────────────────────────────────────
+function addAlert(title, msg, type='info') {
+  const ts = new Date().toLocaleTimeString('en-GB');
+  alerts.unshift({title, msg, type, ts});
+  renderAlerts();
+  if (notifGranted) {
+    new Notification(title, {body:msg, icon:'', badge:''});
+  }
+  // Badge on nav
+  const navAlert = document.getElementById('nav-alerts');
+  if (navAlert) navAlert.querySelector('.nav-icon').textContent = '🔔';
+}
+
+function renderAlerts() {
+  const container = document.getElementById('alertContainer');
+  if (!alerts.length) {
+    container.innerHTML='<div class="empty"><div class="empty-icon">🔔</div><div class="empty-text">No alerts</div></div>';
+    return;
+  }
+  const colors={'warn':'var(--amber)','err':'var(--red)','ok':'var(--green)','info':'var(--blue)'};
+  container.innerHTML = alerts.slice(0,20).map(a=>`
+    <div style="background:var(--s2);border:1px solid var(--b2);border-radius:8px;padding:11px 13px;margin-bottom:6px;border-left:3px solid ${colors[a.type]||colors.info}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+        <span style="font-size:12px;font-weight:600;color:var(--text)">${a.title}</span>
+        <span style="font-size:9px;color:var(--muted)">${a.ts}</span>
+      </div>
+      <div style="font-size:10px;color:var(--dim)">${a.msg}</div>
+    </div>`).join('');
+}
+
+function clearAlerts() {
+  alerts=[];
+  document.getElementById('nav-alerts').querySelector('.nav-icon').textContent='🔔';
+  renderAlerts();
+}
+
+// ── Push notifications ────────────────────────────────────────
+async function requestNotifications() {
+  if (!('Notification' in window)) {
+    document.getElementById('notifStatus').textContent='Notifications not supported on this browser';
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  notifGranted = perm === 'granted';
+  document.getElementById('notifStatus').textContent =
+    notifGranted ? '✓ Notifications enabled' : '✗ Permission denied';
+}
+
+// ── Refresh ───────────────────────────────────────────────────
+async function refreshAll() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  btn.querySelector('.rb-icon').textContent='↺';
+
+  await checkConnectivity();
+
+  // In a real implementation this would fetch from Firebase
+  // For now shows the manually entered state
+  renderOverview();
+  renderBots();
+  renderSentiment();
+
+  btn.classList.remove('spinning');
+  addAlert('✓ Refreshed', 'Dashboard updated at '+new Date().toLocaleTimeString('en-GB'), 'ok');
+}
+
+// ── Settings ──────────────────────────────────────────────────
+function saveSettings() {
+  const settings = {
+    sentinel: document.getElementById('cfg-sentinel').value,
+    scanner:  document.getElementById('cfg-scanner').value,
+    firebase: document.getElementById('cfg-firebase').value,
+    pingInterval: document.getElementById('cfg-pingInterval').value,
+  };
+  localStorage.setItem('tradingHQ_settings', JSON.stringify(settings));
+
+  // Try to parse manual state
+  const manualJson = document.getElementById('cfg-manualState').value.trim();
+  if (manualJson) {
+    try {
+      const state = JSON.parse(manualJson);
+      Object.entries(state).forEach(([botId, data]) => {
+        if (botState[botId]) Object.assign(botState[botId], data);
+      });
+      renderBots();
+      renderOverview();
+    } catch(e) {
+      addAlert('⚠ JSON Error', 'Could not parse bot state JSON — check format', 'warn');
+      return;
+    }
+  }
+
+  startPingTimer();
+  addAlert('✓ Settings saved', 'Dashboard configuration updated', 'ok');
+  switchPage('overview');
+}
+
+function loadSettings() {
+  const saved = localStorage.getItem('tradingHQ_settings');
+  if (!saved) return;
+  try {
+    const s = JSON.parse(saved);
+    if (s.sentinel) document.getElementById('cfg-sentinel').value = s.sentinel;
+    if (s.scanner)  document.getElementById('cfg-scanner').value  = s.scanner;
+    if (s.firebase) document.getElementById('cfg-firebase').value = s.firebase;
+    if (s.pingInterval) document.getElementById('cfg-pingInterval').value = s.pingInterval;
+  } catch(e){}
+}
+
+// ── Quick links ───────────────────────────────────────────────
+function openSentinel() {
+  const url = document.getElementById('cfg-sentinel')?.value ||
+    'https://coco1975.github.io/Market-Sentinel/market-sentinel.html';
+  window.open(url, '_blank');
+}
+function openKraken()  { window.open('https://pro.kraken.com', '_blank'); }
+function openEtoro()   { window.open('https://www.etoro.com/portfolio', '_blank'); }
+function openScanner() {
+  const url = document.getElementById('cfg-scanner')?.value ||
+    'https://coco1975.github.io/crypto-scanner.html';
+  window.open(url, '_blank');
+}
+
+// ── Demo data — remove when real data flowing ─────────────────
+function loadDemoData() {
+  // Load from previous session CSV results
+  botState['stocks'] = {wins:17, losses:10, pnl:109.39, trades:27, scans:48,
+    positions:[], lastScan:'Today 09:54'};
+  botState['flash']  = {wins:1,  losses:9,  pnl:-69.65, trades:10, scans:120,
+    positions:[], lastScan:'Today 07:00'};
+  botState['limits'] = {wins:1,  losses:0,  pnl:3.78,   trades:1,  scans:5,
+    positions:[], lastScan:'Today 13:00'};
+
+  // Demo sentiment from last scan
+  sentimentState = {
+    gold:   {name:'Gold',        verdict:'BULLISH', confidence:85},
+    wheat:  {name:'Wheat',       verdict:'BULLISH', confidence:85},
+    copper: {name:'Copper',      verdict:'BULLISH', confidence:85},
+    silver: {name:'Silver',      verdict:'BULLISH', confidence:85},
+    eurusd: {name:'EUR/USD',     verdict:'BEARISH', confidence:85},
+    gbpusd: {name:'GBP/USD',     verdict:'NEUTRAL', confidence:40},
+    oil:    {name:'Crude Oil',   verdict:'NEUTRAL', confidence:40},
+    natgas: {name:'Natural Gas', verdict:'NEUTRAL', confidence:40},
+  };
+  document.getElementById('sentinelTime').textContent = '13:39';
+}
+
+// ── Init ──────────────────────────────────────────────────────
+loadSettings();
+loadDemoData();
+renderOverview();
+renderBots();
+renderSentiment();
+renderAlerts();
+
+addAlert('📱 Dashboard loaded', 'Trading HQ v1.0 — monitoring all bots', 'ok');
+</script>
+</body>
+</html>
